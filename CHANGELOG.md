@@ -6,6 +6,16 @@ CosmoLog contains 15 numbered challenges and four optional side stories. The ori
 
 The community includes 12 fictional profiles, 92 additional posts, 39 replies, everyday station conversations, social interactions, evidence downloads, a mission journal, and a responsive operations workspace. The Docker workflow remains touch database.sqlite followed by docker-compose up -d.
 
+## Unreleased — Instructor rubric, spoiler-free debrief, accessibility, and reset
+
+| File | Change and reason |
+|---|---|
+| social.js | Add authenticated `GET /api/debrief` (spoiler-free reflections plus live SHA-256/byte-size verification of the 7 fictional case files) and `POST /api/missions/reset` (user-isolated reset of solves and capstone checks). |
+| public/index.html, public/style.css, public/app.js | Add skip-to-main navigation link, `tabindex="-1"` on `<main>`, collapsible debrief & provenance section, and user-scoped mission reset button. |
+| Guides/Instructor Rubric and Provenance Checklist.md | Add spoiler-free competency rubric and synthetic evidence provenance checklist outside the runtime Docker image. |
+| tests/regression.cjs | Cover debrief provenance verification, zero flag leakage, and user-isolated mission reset. |
+| docs/README.md, docs/AI-HANDOFF.md | Link instructor rubric and record phase handoff notes without solutions. |
+
 ## Documentation separation
 
 | File | Change and reason |
