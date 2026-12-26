@@ -31,11 +31,11 @@
 
 - Branch: `feat/instructor-rubric-debrief-and-reset`
 - Baseline `main` SHA: `3c6146ddb7f6cd5aff65982a31b8bdef438efc2b`
-- Feature commit SHA: pending commit.
+- Feature commit SHA: `f5630aead245c8b784c254351c175a213b080873`
 
 ## Pull request link
 
-- Pending Draft PR creation after push.
+- https://github.com/test3457890/CTFcosmolog/pull/14 (Draft PR #14)
 
 ## Tests performed and actual results
 
