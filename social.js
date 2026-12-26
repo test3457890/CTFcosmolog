@@ -1,3 +1,6 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
 const sqlite3 = require('sqlite3').verbose();
 const bcrypt = require('bcryptjs');
 const { run, all, get } = require('./sqlite');
@@ -238,6 +241,62 @@ module.exports = async (app, db, auth) => {
     const solves=(await all(social,'SELECT mission_id FROM solves WHERE user_id=?',[req.user.id])).map(s=>s.mission_id);
     res.json({totalPoints:1550,score:missions.filter(m=>solves.includes(m.id)).reduce((n,m)=>n+m.points,0),
       missions:missions.map(({flag,...m})=>({...m,solved:solves.includes(m.id)}))});
+  }));
+  app.get('/api/debrief',auth,wrap(async(req,res)=>{
+    if(!await existsUser(req.user.id))return res.status(403).json({error:'Use an existing training account.'});
+    const solves=(await all(social,'SELECT mission_id FROM solves WHERE user_id=?',[req.user.id])).map(s=>s.mission_id);
+    const checks=(await all(social,'SELECT checkpoint FROM capstone_checks WHERE user_id=?',[req.user.id])).map(r=>r.checkpoint);
+    const counts={core:0,forensic:0,optional:0,capstone:0};
+    for(const m of missions){
+      if(solves.includes(m.id)&&counts[m.kind]!==undefined)counts[m.kind]++;
+    }
+    const reflections=capstone.learning.map(([id,skill,lesson])=>({
+      id,
+      skill,
+      solved:solves.includes(id),
+      takeaway:solves.includes(id)?lesson:'Complete this investigation to review its methodological takeaway.'
+    }));
+    const optionalReflections=missions.filter(m=>m.kind==='optional').map(m=>({
+      id:m.id,
+      skill:m.title,
+      solved:solves.includes(m.id),
+      takeaway:solves.includes(m.id)?'Completed optional corroboration exercise using fictional station records.':'Complete this optional side investigation to review its takeaway.'
+    }));
+    reflections.push(...optionalReflections,{
+      id:'capstone15',
+      skill:'Operations console review',
+      solved:solves.includes('capstone15'),
+      takeaway:solves.includes('capstone15')?'Verified baseline, reproduced finding, and confirmed patch-preview boundary without executing archived code.':'Complete the Operations console replay and finding review to unlock this takeaway.'
+    });
+    const casesDir=path.join(__dirname,'public','attachments','cases');
+    const files=Object.entries(caseManifest.files).map(([filename,expected])=>{
+      const fullPath=path.join(casesDir,filename);
+      if(!fs.existsSync(fullPath))return{filename,expectedBytes:expected.bytes,actualBytes:null,sha256Match:false,verified:false};
+      const buf=fs.readFileSync(fullPath);
+      const actualSha=crypto.createHash('sha256').update(buf).digest('hex');
+      const sha256Match=actualSha===expected.sha256;
+      return{filename,expectedBytes:expected.bytes,actualBytes:buf.length,sha256Match,verified:sha256Match&&buf.length===expected.bytes};
+    });
+    res.json({
+      fictionalOnly:true,
+      score:missions.filter(m=>solves.includes(m.id)).reduce((n,m)=>n+m.points,0),
+      totalPoints:1550,
+      progress:counts,
+      capstoneChecks:checks,
+      reflections,
+      provenance:{
+        scenario:caseManifest.scenario,
+        fictionalOnly:true,
+        allVerified:files.length===7&&files.every(f=>f.verified),
+        files
+      }
+    });
+  }));
+  app.post('/api/missions/reset',auth,wrap(async(req,res)=>{
+    if(!await existsUser(req.user.id))return res.status(403).json({error:'Use an existing training account.'});
+    await run(social,'DELETE FROM solves WHERE user_id=?',[req.user.id]);
+    await run(social,'DELETE FROM capstone_checks WHERE user_id=?',[req.user.id]);
+    res.json({success:true,score:0});
   }));
   app.post('/api/missions/:id/submit',auth,wrap(async(req,res)=>{
     const mission=missions.find(m=>m.id===req.params.id);
