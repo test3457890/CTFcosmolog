@@ -13,5 +13,13 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "2.5.0",
     "sqlite3": "^6.0.1"
+  },
+  "overrides": {
+    "sqlite3": {
+      "tar": "8.2.2"
+    },
+    "node-gyp": {
+      "tar": "8.2.2"
+    }
   }
 }
