@@ -215,6 +215,16 @@ async function stop() {
   const separateToken=jwt.sign({id:4,username:'h4ck3r_man'},secret);
   const separate=await (await request('/api/capstone',{headers:{Authorization:separateToken}})).json();assert.deepEqual(separate.checks,[]);
   journal=await (await request('/api/missions',{headers})).json();assert.equal(journal.score,1550);assert(journal.missions.every(m=>m.solved));
+  const debrief=await (await request('/api/debrief',{headers})).json();
+  assert.equal(debrief.fictionalOnly,true);assert.equal(debrief.provenance.fictionalOnly,true);assert.equal(debrief.provenance.allVerified,true);assert.equal(debrief.provenance.files.length,7);
+  assert(!JSON.stringify(debrief).includes('AstroSec{'));
+  // Reset clears only the caller's solves and capstone checkpoints.
+  assert.equal((await request('/api/missions/core1/submit',{method:'POST',headers:{Authorization:'Bearer '+otherToken,'Content-Type':'application/json'},body:JSON.stringify({flag:flags[0]})})).status,200);
+  assert.equal((await request('/api/missions/reset',{method:'POST',headers})).status,200);
+  const afterReset=await (await request('/api/missions',{headers})).json();assert.equal(afterReset.score,0);assert(afterReset.missions.every(m=>!m.solved));
+  assert.deepEqual((await (await request('/api/capstone',{headers})).json()).checks,[]);
+  const otherJournal=await (await request('/api/missions',{headers:{Authorization:'Bearer '+otherToken}})).json();assert.equal(otherJournal.score,100);
+  assert.equal((await submitFlag('core1',flags[0])).status,200);
   const follow=await request('/api/social/people/12/follow',{method:'POST',headers});assert.equal(follow.status,200);
   const directory=await (await request('/api/social/people',{headers})).json();assert(directory.find(p=>p.id===12).following);
   assert.equal((await request('/api/social/posts/1/unknown',{method:'POST',headers})).status,404);

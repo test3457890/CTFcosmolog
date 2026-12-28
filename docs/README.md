@@ -8,6 +8,8 @@ Start here to download, prepare, and use the lab. The [GitHub Wiki](https://gith
 | Prepare the recommended Parrot Security OS VM or Kali alternative with Docker and tools | [VM preparation and handoff](Virtual%20Machine.md) |
 | Find the correct login or open the staff vault | [Access and credentials](Access.md) |
 | Navigate the app and record evidence | [Player Guide](../Guides/Player%20Guide.md) |
+| Review spoiler-free grading rubric & evidence checklist | [Instructor Rubric and Provenance Checklist](../Guides/Instructor%20Rubric%20and%20Provenance%20Checklist.md) |
+| See latest engineering handoff status | [AI-to-AI Handoff](AI-HANDOFF.md) |
 | Ask a setup question or report a bug | [Help and developer contact](../SUPPORT.md) |
 | Understand staff-document separation | [Documentation handling](../DOCUMENTATION.md) |
 | See current features and release structure | [Project overview](../README.md) |
