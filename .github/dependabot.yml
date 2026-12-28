@@ -6,19 +6,24 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 3
+    versioning-strategy: increase-if-necessary
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       npm:
         patterns: ["*"]
-        update-types: [minor, patch]
   - package-ecosystem: docker
     directory: "/"
     schedule:
       interval: monthly
     open-pull-requests-limit: 3
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       docker:
         patterns: ["*"]
-        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
